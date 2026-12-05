@@ -160,3 +160,18 @@ export function kvCacheBytes(a, { ctx, batch = 1, bytes = 2 }) {
 }
 
 export const weightsBytes = (params, bpw) => (params * bpw) / 8;
+
+// Fallback shape (Llama/Qwen-like GQA) when config.json is unavailable, e.g. gated repos.
+const GUESS = [
+  [1.2e9, 24, 2, 64], [2.5e9, 28, 2, 128], [5e9, 28, 8, 128], [10e9, 32, 8, 128],
+  [20e9, 40, 8, 128], [40e9, 64, 8, 128], [80e9, 80, 8, 128], [150e9, 88, 8, 128],
+  [Infinity, 126, 8, 128],
+];
+export function guessArch(totalParams) {
+  const [, layers, kvHeads, headDim] = GUESS.find(([max]) => totalParams <= max);
+  return {
+    modelType: null, layers, kvHeads, headDim, heads: kvHeads * 4, hidden: null,
+    moe: null, mla: null, kvLayers: layers, swaLayers: 0, swaWindow: 0, maxCtx: null,
+    guessed: true,
+  };
+}

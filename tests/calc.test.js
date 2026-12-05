@@ -83,3 +83,13 @@ test('weightsBytes uses bits-per-weight', () => {
   assert.ok(q4.bpw > 4.5 && q4.bpw < 5);
   assert.ok(KV_DTYPES.find((k) => k.id === 'fp16').bytes === 2);
 });
+
+test('guessArch gives a plausible llama-like shape by size', async () => {
+  const { guessArch } = await import('../docs/js/calc.js');
+  const a = guessArch(8e9);
+  assert.equal(a.guessed, true);
+  assert.equal(a.layers, 32);
+  assert.equal(kvCacheBytes(a, { ctx: 8192, batch: 1, bytes: 2 }), 1 * GiB);
+  assert.ok(guessArch(70e9).layers > guessArch(8e9).layers);
+  assert.ok(guessArch(0.5e9).layers <= 24);
+});
