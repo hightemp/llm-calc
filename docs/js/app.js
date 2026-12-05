@@ -234,7 +234,8 @@ function renderGpus({ inp, weights, kv, kvPerSeq }) {
       : '–';
     return `<tr>
       <td><span class="vendor">${esc(VENDORS[gpu.vendor])}</span>${esc(gpu.name)}
-        <div class="sub">${esc(t(`segment_${gpu.segment}`))} · ${gpu.bw} GB/s · ${gpu.tflops} TFLOPS</div></td>
+        ${gpu.prelim ? `<span class="prelim" title="${esc(t('prelimHint'))}">${esc(t('prelim'))}</span>` : ''}
+        <div class="sub">${esc(t(`segment_${gpu.segment}`))} · ${gpu.year} · ${gpu.bw} GB/s · ${gpu.tflops} TFLOPS</div></td>
       <td class="num">${mem}</td>
       <td class="num">${needCell}</td>
       <td>${load}</td>

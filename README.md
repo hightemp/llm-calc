@@ -8,8 +8,10 @@ and which GPUs can run it. Live: https://hightemp.github.io/llm-calc/
   (DeepSeek/Kimi), sliding-window layers (Gemma, gpt-oss) and hybrid linear-attention models.
 - **Multi-GPU**: minimal card count (plus the power-of-two for tensor parallel), per-card load.
 - **Speed estimate**: decode tok/s (memory-bandwidth bound) and prefill tok/s (compute bound).
-- **~125 accelerators**: NVIDIA GeForce/RTX PRO/datacenter, AMD Radeon/Instinct/Strix Halo,
-  Apple Silicon, Intel Arc/Gaudi.
+- **~160 accelerators** (specs re-checked December 2026): NVIDIA GeForce / RTX PRO Blackwell /
+  datacenter up to Rubin, DGX Spark/Station, Jetson Thor; AMD Radeon RX 9000 / Instinct up to
+  MI455X / Ryzen AI Max 400; Apple M1–M6 incl. M5 Pro/Max/Ultra; Intel Arc B-series / Arc Pro B70 / Gaudi 3.
+  Announced-but-not-final hardware is marked as preliminary.
 - **Hugging Face**: paste `org/model` or a link — parameter count comes from safetensors/GGUF
   metadata, architecture from `config.json` (falls back to `base_model` for GGUF repos).
   Gated repos work with an optional HF token (kept in localStorage). If nothing loads, sizes
