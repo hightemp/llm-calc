@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM GPU калькулятор</title>
+  <meta name="description" content="VRAM calculator for LLMs: weights, KV cache, multi-GPU fit and speed estimates. Parses Hugging Face models.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='8' width='26' height='16' rx='3' fill='%2310b981'/><rect x='7' y='12' width='8' height='8' rx='1' fill='white'/><rect x='18' y='12' width='7' height='3' fill='white'/><rect x='18' y='17' width='7' height='3' fill='white'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1 data-i18n="title">LLM GPU калькулятор</h1>
+      <p class="muted" data-i18n="subtitle"></p>
+    </div>
+    <div class="top-actions">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <a class="gh" href="https://github.com/hightemp/llm-calc" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel form">
+      <section>
+        <h2 data-i18n="model"></h2>
+        <form id="hf-form" class="row-input" autocomplete="off">
+          <input id="hf-id" list="hf-suggest" type="text" spellcheck="false" data-i18n-placeholder="hfPlaceholder">
+          <datalist id="hf-suggest"></datalist>
+          <button id="hf-load" type="submit" class="primary" data-i18n="load"></button>
+        </form>
+        <div id="hf-status" class="status" aria-live="polite"></div>
+        <details class="sub">
+          <summary data-i18n="tokenSummary"></summary>
+          <input id="hf-token" type="password" placeholder="hf_…" autocomplete="off">
+          <p class="hint" data-i18n="tokenHint"></p>
+        </details>
+
+        <div class="grid2">
+          <label><span data-i18n="totalParams"></span>
+            <input id="p-total" type="number" min="0" step="any" value="8">
+          </label>
+          <label><span data-i18n="activeParams"></span>
+            <input id="p-active" type="number" min="0" step="any" placeholder="=">
+          </label>
+        </div>
+        <p class="hint" data-i18n="activeHint"></p>
+
+        <details class="sub" id="arch-box">
+          <summary data-i18n="arch"></summary>
+          <div class="grid3">
+            <label><span data-i18n="layers"></span><input id="a-layers" type="number" min="1" step="1"></label>
+            <label><span data-i18n="kvHeads"></span><input id="a-kvheads" type="number" min="1" step="1"></label>
+            <label><span data-i18n="headDim"></span><input id="a-headdim" type="number" min="1" step="1"></label>
+          </div>
+          <p id="arch-note" class="hint"></p>
+        </details>
+      </section>
+
+      <section>
+        <h2 data-i18n="inference"></h2>
+        <label><span data-i18n="quant"></span>
+          <select id="quant"></select>
+        </label>
+        <label><span data-i18n="ctx"></span>
+          <input id="ctx" type="number" min="0" step="512" value="8192">
+        </label>
+        <div class="chips" id="ctx-presets">
+          <button type="button" data-ctx="2048">2k</button>
+          <button type="button" data-ctx="4096">4k</button>
+          <button type="button" data-ctx="8192">8k</button>
+          <button type="button" data-ctx="16384">16k</button>
+          <button type="button" data-ctx="32768">32k</button>
+          <button type="button" data-ctx="65536">64k</button>
+          <button type="button" data-ctx="131072">128k</button>
+          <button type="button" data-ctx="262144">256k</button>
+        </div>
+        <p id="ctx-note" class="hint"></p>
+        <div class="grid2">
+          <label><span data-i18n="batch"></span>
+            <input id="batch" type="number" min="1" step="1" value="1">
+          </label>
+          <label><span data-i18n="kvDtype"></span>
+            <select id="kv-dtype"></select>
+          </label>
+        </div>
+
+        <details class="sub">
+          <summary data-i18n="advanced"></summary>
+          <div class="grid2">
+            <label><span data-i18n="overhead"></span><input id="overhead" type="number" min="0" step="0.1" value="1"></label>
+            <label><span data-i18n="maxGpus"></span>
+              <select id="max-gpus">
+                <option>1</option><option>2</option><option>4</option><option selected>8</option><option>16</option>
+              </select>
+            </label>
+            <label><span data-i18n="unified"></span><input id="unified" type="number" min="10" max="100" step="1" value="75"></label>
+            <label><span data-i18n="efficiency"></span><input id="eff" type="number" min="10" max="100" step="1" value="60"></label>
+          </div>
+          <p class="hint"><span data-i18n="overheadHint"></span> <span data-i18n="unifiedHint"></span> <span data-i18n="efficiencyHint"></span></p>
+        </details>
+      </section>
+    </aside>
+
+    <div class="results">
+      <section class="panel">
+        <h2 data-i18n="memory"></h2>
+        <div class="cards">
+          <div class="card"><div class="k" data-i18n="weights"></div><div class="v" id="m-weights">–</div><div class="s" id="m-weights-s"></div></div>
+          <div class="card"><div class="k" data-i18n="kv"></div><div class="v" id="m-kv">–</div><div class="s" id="m-kv-s"></div></div>
+          <div class="card"><div class="k" data-i18n="overheadShort"></div><div class="v" id="m-over">–</div><div class="s"></div></div>
+          <div class="card total"><div class="k" data-i18n="total"></div><div class="v" id="m-total">–</div><div class="s" id="m-total-s"></div></div>
+        </div>
+        <div class="stack" id="m-bar" aria-hidden="true">
+          <span class="w"></span><span class="kv"></span><span class="o"></span>
+        </div>
+        <details class="sub">
+          <summary data-i18n="quantTable"></summary>
+          <div class="qtable" id="qtable"></div>
+        </details>
+      </section>
+
+      <section class="panel">
+        <div class="gpu-head">
+          <h2 data-i18n="gpus"></h2>
+          <div class="filters">
+            <div class="chips" id="f-vendor"></div>
+            <div class="chips" id="f-segment"></div>
+            <label class="inline"><input type="checkbox" id="f-fit" checked> <span data-i18n="onlyFit"></span></label>
+            <label class="inline"><span data-i18n="sort"></span>
+              <select id="f-sort">
+                <option value="fit" data-i18n="sortFit"></option>
+                <option value="speed" data-i18n="sortSpeed"></option>
+                <option value="vram" data-i18n="sortVram"></option>
+                <option value="name" data-i18n="sortName"></option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="gpu-table">
+            <thead>
+              <tr>
+                <th data-i18n="colGpu"></th>
+                <th class="num" data-i18n="colMem"></th>
+                <th class="num" data-i18n="colNeed"></th>
+                <th data-i18n="colLoad"></th>
+                <th class="num" data-i18n="colDecode"></th>
+                <th class="num" data-i18n="colPrefill"></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint" id="gpu-count"></p>
+      </section>
+
+      <section class="panel notes">
+        <h2 data-i18n="notesTitle"></h2>
+        <ul data-i18n-html="notes"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
