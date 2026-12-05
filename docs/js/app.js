@@ -4,6 +4,7 @@ import {
 import { GPUS, VENDORS, fitGpu, estimateSpeed } from './gpus.js';
 import { loadModel, searchModels, normalizeModelId } from './hf.js';
 import { parseModelName } from './parse.js';
+import { sortGpuRows, SORT_KEYS } from './sort.js';
 import { setLang, getLang, t } from './i18n.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -19,6 +20,8 @@ const state = {
   vendors: new Set(Object.keys(VENDORS)),
   segments: new Set(SEGMENTS),
   maxCtx: null,
+  sortKey: 'need',
+  sortDir: 'asc',
 };
 
 // ─── formatting ──────────────────────────────────────────────────
@@ -194,7 +197,6 @@ function renderQuantTable(inp, extra) {
 function renderGpus({ inp, weights, kv, kvPerSeq }) {
   const need = { weights, kv, overheadGiB: inp.overhead };
   const onlyFit = $('#f-fit').checked;
-  const sort = $('#f-sort').value;
 
   const rows = [];
   const pool = GPUS.filter((g) => state.vendors.has(g.vendor) && state.segments.has(g.segment));
@@ -208,17 +210,10 @@ function renderGpus({ inp, weights, kv, kvPerSeq }) {
     rows.push({ gpu, fit, speed });
   }
 
-  const cmp = {
-    fit: (a, b) => (a.fit.count ?? 99) - (b.fit.count ?? 99)
-      || a.gpu.vram * (a.fit.count ?? 1) - b.gpu.vram * (b.fit.count ?? 1)
-      || (b.speed?.decode ?? 0) - (a.speed?.decode ?? 0),
-    speed: (a, b) => (b.speed?.decode ?? -1) - (a.speed?.decode ?? -1),
-    vram: (a, b) => b.gpu.vram - a.gpu.vram || a.gpu.name.localeCompare(b.gpu.name),
-    name: (a, b) => a.gpu.vendor.localeCompare(b.gpu.vendor) || a.gpu.name.localeCompare(b.gpu.name, undefined, { numeric: true }),
-  }[sort];
-  rows.sort(cmp);
+  const sorted = sortGpuRows(rows, state.sortKey, state.sortDir);
+  renderSortHeaders();
 
-  const html = rows.map(({ gpu, fit, speed }) => {
+  const html = sorted.map(({ gpu, fit, speed }) => {
     const unified = gpu.segment === 'unified';
     const mem = unified
       ? `${gpu.vram} GB<div class="sub">${+fit.usableGiB.toFixed(1)} GB GPU</div>`
@@ -249,6 +244,23 @@ function renderGpus({ inp, weights, kv, kvPerSeq }) {
   }).join('');
   $('#gpu-table tbody').innerHTML = html;
   $('#gpu-count').textContent = t('shown', { n: rows.length, m: pool.length });
+}
+
+function renderSortHeaders() {
+  document.querySelectorAll('#gpu-table th').forEach((th) => {
+    const key = th.querySelector('[data-sort]')?.dataset.sort;
+    const on = key === state.sortKey;
+    th.setAttribute('aria-sort', on ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+  });
+}
+
+function onSortClick(e) {
+  const b = e.target.closest('[data-sort]');
+  if (!b) return;
+  const key = b.dataset.sort;
+  if (key === state.sortKey) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+  else { state.sortKey = key; state.sortDir = SORT_KEYS[key]; }
+  render();
 }
 
 // ─── Hugging Face ────────────────────────────────────────────────
@@ -355,6 +367,7 @@ function saveHash(inp) {
   if (inp.kvDtype.id !== 'fp16') p.set('kv', inp.kvDtype.id);
   if (inp.overhead !== 1) p.set('o', inp.overhead);
   if (inp.maxGpus !== 8) p.set('g', inp.maxGpus);
+  if (state.sortKey !== 'need' || state.sortDir !== 'asc') p.set('s', `${state.sortKey}.${state.sortDir}`);
   if (state.archSource === 'manual') p.set('arch', `${state.arch.layers},${state.arch.kvHeads},${state.arch.headDim}`);
   history.replaceState(null, '', `#${p}`);
 }
@@ -370,6 +383,10 @@ function restoreHash() {
   set('kv', '#kv-dtype');
   set('o', '#overhead');
   set('g', '#max-gpus');
+  if (p.has('s')) {
+    const [key, dir] = p.get('s').split('.');
+    if (SORT_KEYS[key]) { state.sortKey = key; state.sortDir = dir === 'desc' ? 'desc' : 'asc'; }
+  }
   if (p.has('arch')) {
     const [l, h, d] = p.get('arch').split(',').map(Number);
     $('#a-layers').value = l; $('#a-kvheads').value = h; $('#a-headdim').value = d;
@@ -417,9 +434,10 @@ function init() {
   for (const sel of ['#a-layers', '#a-kvheads', '#a-headdim']) {
     $(sel).addEventListener('input', () => { archFromInputs(); writeArchInputs(); render(); });
   }
-  for (const sel of ['#p-active', '#quant', '#ctx', '#batch', '#kv-dtype', '#overhead', '#max-gpus', '#unified', '#eff', '#f-fit', '#f-sort']) {
+  for (const sel of ['#p-active', '#quant', '#ctx', '#batch', '#kv-dtype', '#overhead', '#max-gpus', '#unified', '#eff', '#f-fit']) {
     $(sel).addEventListener(sel.startsWith('#f-') || $(sel).tagName === 'SELECT' ? 'change' : 'input', render);
   }
+  $('#gpu-table thead').addEventListener('click', onSortClick);
   $('#ctx-presets').addEventListener('click', (e) => {
     const b = e.target.closest('[data-ctx]');
     if (!b) return;

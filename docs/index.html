@@ -132,26 +132,18 @@
             <div class="chips" id="f-vendor"></div>
             <div class="chips" id="f-segment"></div>
             <label class="inline"><input type="checkbox" id="f-fit" checked> <span data-i18n="onlyFit"></span></label>
-            <label class="inline"><span data-i18n="sort"></span>
-              <select id="f-sort">
-                <option value="fit" data-i18n="sortFit"></option>
-                <option value="speed" data-i18n="sortSpeed"></option>
-                <option value="vram" data-i18n="sortVram"></option>
-                <option value="name" data-i18n="sortName"></option>
-              </select>
-            </label>
           </div>
         </div>
         <div class="table-wrap">
           <table id="gpu-table">
             <thead>
               <tr>
-                <th data-i18n="colGpu"></th>
-                <th class="num" data-i18n="colMem"></th>
-                <th class="num" data-i18n="colNeed"></th>
-                <th data-i18n="colLoad"></th>
-                <th class="num" data-i18n="colDecode"></th>
-                <th class="num" data-i18n="colPrefill"></th>
+                <th aria-sort="none"><button type="button" data-sort="name" data-i18n="colGpu"></button></th>
+                <th class="num" aria-sort="none"><button type="button" data-sort="vram" data-i18n="colMem"></button></th>
+                <th class="num" aria-sort="none"><button type="button" data-sort="need" data-i18n="colNeed"></button></th>
+                <th aria-sort="none"><button type="button" data-sort="load" data-i18n="colLoad"></button></th>
+                <th class="num" aria-sort="none"><button type="button" data-sort="decode" data-i18n="colDecode"></button></th>
+                <th class="num" aria-sort="none"><button type="button" data-sort="prefill" data-i18n="colPrefill"></button></th>
               </tr>
             </thead>
             <tbody></tbody>
