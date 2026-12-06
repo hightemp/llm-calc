@@ -1,6 +1,6 @@
 # LLM GPU Calculator
 
-<img src="https://asdertasd.site/counter/reqly" alt="Reqly views">
+<img src="https://asdertasd.site/counter/llm-calc" alt="llm-calc views">
 
 Static calculator (vanilla JS, no build step) that shows how much memory an LLM needs
 and which GPUs can run it. Live: https://hightemp.github.io/llm-calc/
