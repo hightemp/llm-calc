@@ -19,6 +19,9 @@ and which GPUs can run it. Live: https://hightemp.github.io/llm-calc/
   Gated repos work with an optional HF token (kept in localStorage). If nothing loads, sizes
   are parsed from the name (`7B`, `30B-A3B`, `8x7B`, `270M`).
 - RU / EN interface; all settings are kept in the URL hash, so links can be shared.
+- Built-in **help** (modal, 13 sections): every setting explained plus a beginner guide —
+  quantization formats, context, speed, multi-GPU, which software to use, glossary, FAQ.
+  The `?` next to each setting opens the matching section.
 
 ## Development
 
@@ -37,6 +40,7 @@ Source lives in `docs/` and is served as-is by GitHub Pages
 | `docs/js/hf.js` | Hugging Face Hub client |
 | `docs/js/parse.js` | sizes / quant hints from model names |
 | `docs/js/app.js`, `i18n.js` | UI |
+| `docs/js/help.js` | help content (RU/EN) |
 
 Numbers are estimates: real memory use and throughput depend on the engine
 (vLLM, llama.cpp, SGLang, MLX…), kernels and drivers.

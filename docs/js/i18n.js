@@ -2,6 +2,11 @@ export const DICT = {
   ru: {
     title: 'LLM GPU калькулятор',
     subtitle: 'Сколько видеопамяти нужно модели и на каких GPU она запустится',
+    help: 'Справка',
+    helpTitle: 'Справка',
+    helpOpen: 'Открыть справку по этому пункту',
+    close: 'Закрыть',
+    helpPos: '{n} из {m}',
     model: 'Модель',
     hfPlaceholder: 'Qwen/Qwen3-30B-A3B или ссылка на huggingface.co',
     load: 'Загрузить',
@@ -76,6 +81,11 @@ export const DICT = {
   en: {
     title: 'LLM GPU Calculator',
     subtitle: 'How much VRAM a model needs and which GPUs can run it',
+    help: 'Help',
+    helpTitle: 'Help',
+    helpOpen: 'Open help for this item',
+    close: 'Close',
+    helpPos: '{n} of {m}',
     model: 'Model',
     hfPlaceholder: 'Qwen/Qwen3-30B-A3B or a huggingface.co link',
     load: 'Load',
@@ -160,6 +170,9 @@ export function setLang(l) {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
   document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
+  });
   document.title = t('title');
 }
 

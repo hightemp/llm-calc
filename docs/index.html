@@ -15,6 +15,7 @@
       <p class="muted" data-i18n="subtitle"></p>
     </div>
     <div class="top-actions">
+      <button type="button" class="help-open" data-help="start"><span aria-hidden="true">?</span> <span data-i18n="help"></span></button>
       <div class="seg" role="group" aria-label="Language">
         <button type="button" data-lang="ru">RU</button>
         <button type="button" data-lang="en">EN</button>
@@ -28,7 +29,7 @@
   <main class="layout">
     <aside class="panel form">
       <section>
-        <h2 data-i18n="model"></h2>
+        <h2><span data-i18n="model"></span> <button type="button" class="help-btn" data-help="model" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></h2>
         <form id="hf-form" class="row-input" autocomplete="off">
           <input id="hf-id" list="hf-suggest" type="text" spellcheck="false" data-i18n-placeholder="hfPlaceholder">
           <datalist id="hf-suggest"></datalist>
@@ -36,7 +37,7 @@
         </form>
         <div id="hf-status" class="status" aria-live="polite"></div>
         <details class="sub">
-          <summary data-i18n="tokenSummary"></summary>
+          <summary><span data-i18n="tokenSummary"></span> <button type="button" class="help-btn" data-help="model" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></summary>
           <input id="hf-token" type="password" placeholder="hf_…" autocomplete="off">
           <p class="hint" data-i18n="tokenHint"></p>
         </details>
@@ -45,14 +46,14 @@
           <label><span data-i18n="totalParams"></span>
             <input id="p-total" type="number" min="0" step="any" value="8">
           </label>
-          <label><span data-i18n="activeParams"></span>
+          <label><span><span data-i18n="activeParams"></span> <button type="button" class="help-btn" data-help="model" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></span>
             <input id="p-active" type="number" min="0" step="any" placeholder="=">
           </label>
         </div>
         <p class="hint" data-i18n="activeHint"></p>
 
         <details class="sub" id="arch-box">
-          <summary data-i18n="arch"></summary>
+          <summary><span data-i18n="arch"></span> <button type="button" class="help-btn" data-help="arch" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></summary>
           <div class="grid3">
             <label><span data-i18n="layers"></span><input id="a-layers" type="number" min="1" step="1"></label>
             <label><span data-i18n="kvHeads"></span><input id="a-kvheads" type="number" min="1" step="1"></label>
@@ -63,11 +64,11 @@
       </section>
 
       <section>
-        <h2 data-i18n="inference"></h2>
-        <label><span data-i18n="quant"></span>
+        <h2><span data-i18n="inference"></span> <button type="button" class="help-btn" data-help="basics" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></h2>
+        <label><span><span data-i18n="quant"></span> <button type="button" class="help-btn" data-help="quant" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></span>
           <select id="quant"></select>
         </label>
-        <label><span data-i18n="ctx"></span>
+        <label><span><span data-i18n="ctx"></span> <button type="button" class="help-btn" data-help="ctx" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></span>
           <input id="ctx" type="number" min="0" step="512" value="8192">
         </label>
         <div class="chips" id="ctx-presets">
@@ -85,13 +86,13 @@
           <label><span data-i18n="batch"></span>
             <input id="batch" type="number" min="1" step="1" value="1">
           </label>
-          <label><span data-i18n="kvDtype"></span>
+          <label><span><span data-i18n="kvDtype"></span> <button type="button" class="help-btn" data-help="ctx" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></span>
             <select id="kv-dtype"></select>
           </label>
         </div>
 
         <details class="sub">
-          <summary data-i18n="advanced"></summary>
+          <summary><span data-i18n="advanced"></span> <button type="button" class="help-btn" data-help="advanced" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></summary>
           <div class="grid2">
             <label><span data-i18n="overhead"></span><input id="overhead" type="number" min="0" step="0.1" value="1"></label>
             <label><span data-i18n="maxGpus"></span>
@@ -109,7 +110,7 @@
 
     <div class="results">
       <section class="panel">
-        <h2 data-i18n="memory"></h2>
+        <h2><span data-i18n="memory"></span> <button type="button" class="help-btn" data-help="results" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></h2>
         <div class="cards">
           <div class="card"><div class="k" data-i18n="weights"></div><div class="v" id="m-weights">–</div><div class="s" id="m-weights-s"></div></div>
           <div class="card"><div class="k" data-i18n="kv"></div><div class="v" id="m-kv">–</div><div class="s" id="m-kv-s"></div></div>
@@ -127,7 +128,7 @@
 
       <section class="panel">
         <div class="gpu-head">
-          <h2 data-i18n="gpus"></h2>
+          <h2><span data-i18n="gpus"></span> <button type="button" class="help-btn" data-help="results" data-i18n-title="helpOpen" data-i18n-aria-label="helpOpen">?</button></h2>
           <div class="filters">
             <div class="chips" id="f-vendor"></div>
             <div class="chips" id="f-segment"></div>
@@ -158,6 +159,22 @@
       </section>
     </div>
   </main>
+
+  <dialog id="help" class="help" aria-labelledby="help-title">
+    <div class="help-head">
+      <h2 id="help-title" data-i18n="helpTitle"></h2>
+      <button type="button" class="help-close" data-i18n-title="close" data-i18n-aria-label="close">✕</button>
+    </div>
+    <div class="help-body">
+      <nav class="help-nav" id="help-nav" aria-label="Sections"></nav>
+      <article class="help-content" id="help-content" tabindex="-1"></article>
+    </div>
+    <div class="help-foot">
+      <button type="button" id="help-prev"></button>
+      <span class="hint" id="help-pos"></span>
+      <button type="button" id="help-next"></button>
+    </div>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>

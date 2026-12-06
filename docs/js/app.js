@@ -6,6 +6,7 @@ import { loadModel, searchModels, normalizeModelId } from './hf.js';
 import { parseModelName } from './parse.js';
 import { sortGpuRows, SORT_KEYS } from './sort.js';
 import { setLang, getLang, t } from './i18n.js';
+import { HELP, helpSection } from './help.js';
 
 const $ = (sel) => document.querySelector(sel);
 const SEGMENTS = ['consumer', 'workstation', 'datacenter', 'unified'];
@@ -402,6 +403,63 @@ function restoreHash() {
   return null;
 }
 
+// ─── help modal ──────────────────────────────────────────────────
+let helpId = 'start';
+
+function renderHelp() {
+  const list = HELP[getLang()] || HELP.en;
+  const sec = helpSection(getLang(), helpId);
+  helpId = sec.id;
+  const i = list.indexOf(sec);
+  $('#help-nav').innerHTML = list.map((s) =>
+    `<button type="button" data-sec="${s.id}"${s.id === sec.id ? ' class="on" aria-current="true"' : ''}>${s.title}</button>`).join('');
+  $('#help-content').innerHTML = `<h3>${sec.title}</h3>${sec.html}`;
+  $('#help-content').scrollTop = 0;
+  const prev = list[i - 1], next = list[i + 1];
+  $('#help-prev').textContent = prev ? `← ${prev.title}` : '';
+  $('#help-prev').hidden = !prev;
+  $('#help-next').textContent = next ? `${next.title} →` : '';
+  $('#help-next').hidden = !next;
+  $('#help-pos').textContent = t('helpPos', { n: i + 1, m: list.length });
+}
+
+function openHelp(id) {
+  helpId = id || helpId;
+  renderHelp();
+  const dlg = $('#help');
+  if (!dlg.open) dlg.showModal();
+  $('#help-nav .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('#help-content').focus({ preventScroll: true });
+}
+
+function stepHelp(delta) {
+  const list = HELP[getLang()] || HELP.en;
+  const next = list[list.findIndex((s) => s.id === helpId) + delta];
+  if (next) openHelp(next.id);
+}
+
+function initHelp() {
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-help]');
+    if (!b) return;
+    e.preventDefault(); // keep <summary> from toggling and <label> from focusing its input
+    e.stopPropagation();
+    openHelp(b.dataset.help);
+  }, true);
+  $('#help-nav').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sec]');
+    if (b) openHelp(b.dataset.sec);
+  });
+  $('#help-prev').addEventListener('click', () => stepHelp(-1));
+  $('#help-next').addEventListener('click', () => stepHelp(1));
+  $('.help-close').addEventListener('click', () => $('#help').close());
+  $('#help').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $('#help').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') stepHelp(1);
+    if (e.key === 'ArrowLeft') stepHelp(-1);
+  });
+}
+
 // ─── wiring ──────────────────────────────────────────────────────
 function applyLang(l) {
   setLang(l);
@@ -410,6 +468,7 @@ function applyLang(l) {
   writeArchInputs();
   renderStatus();
   render();
+  if ($('#help').open) renderHelp();
 }
 
 function init() {
@@ -468,6 +527,7 @@ function init() {
     render();
   });
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+  initHelp();
 
   applyLang(lang);
   if (hashModel) {
